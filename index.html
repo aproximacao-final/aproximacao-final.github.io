@@ -531,8 +531,8 @@ cv.addEventListener('pointerdown',e=>{
   if(state!=='play')return;
   const x=e.clientX,y=e.clientY,busy=new Set([...drags.values()].map(g=>g.a));
   let b=null,bd=42*S+12;
-  for(const a of planes){if(a.t.kind==='intruder'||a.landing||a.locked||a.committed||busy.has(a))continue;const d=Math.hypot(a.x-x,a.y-y);if(d<bd){bd=d;b=a}}
-  if(!b)return;b.path=[];drags.set(e.pointerId,{a:b,lx:x,ly:y,sx:b.x,sy:b.y});
+  for(const a of planes){if(a.t.kind==='intruder'||a.t.kind==='cargo'||a.landing||a.committed||busy.has(a))continue;const d=Math.hypot(a.x-x,a.y-y);if(d<bd){bd=d;b=a}}
+  if(!b)return;b.path=[];b.locked=false;drags.set(e.pointerId,{a:b,lx:x,ly:y,sx:b.x,sy:b.y});
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
 });
 function relax(p){
