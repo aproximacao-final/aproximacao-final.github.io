@@ -21,14 +21,14 @@
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#6cbf58;font-family:"Baloo 2",-apple-system,system-ui,sans-serif;color:#1d2a30;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{position:fixed;inset:0}
 canvas{display:block;width:100%;height:100%;touch-action:none}
-#hud{position:absolute;top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));display:flex;gap:8px;align-items:center;min-height:40px;padding:2px 14px;border-radius:999px;background:rgba(255,255,255,.9);box-shadow:0 3px 0 rgba(0,0,0,.15);font-size:14px;font-weight:700;pointer-events:none;white-space:nowrap}
-#hud b{font-size:18px;font-variant-numeric:tabular-nums}
-#hud .sep{width:1px;height:18px;background:#c8d0d3}
-#ctrl{position:absolute;top:calc(6px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));display:flex;gap:8px}
-#ctrl button{width:44px;height:44px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.92);box-shadow:0 3px 0 rgba(0,0,0,.15);color:#1d2a30;cursor:pointer}
+#hud{position:absolute;top:calc(6px + env(safe-area-inset-top));left:calc(6px + env(safe-area-inset-left));display:flex;gap:6px;align-items:center;min-height:30px;padding:1px 10px;border-radius:999px;background:rgba(255,255,255,.9);box-shadow:0 2px 0 rgba(0,0,0,.15);font-size:11px;font-weight:700;pointer-events:none;white-space:nowrap}
+#hud b{font-size:14px;font-variant-numeric:tabular-nums}
+#hud .sep{width:1px;height:14px;background:#c8d0d3}
+#ctrl{position:absolute;top:calc(6px + env(safe-area-inset-top));right:calc(6px + env(safe-area-inset-right));display:flex;gap:6px}
+#ctrl button{width:32px;height:32px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.92);box-shadow:0 2px 0 rgba(0,0,0,.15);color:#1d2a30;cursor:pointer}
 #ctrl button.on{background:#f2b632;color:#3a2600}
-#ctrl svg{width:20px;height:20px;fill:currentColor}
-#ff{position:relative}#ffx{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);font:800 11px/1 "Baloo 2",system-ui;background:#1d2a30;color:#fff;border-radius:6px;padding:2px 4px;white-space:nowrap}#ffx:empty{display:none}
+#ctrl svg{width:15px;height:15px;fill:currentColor}
+#ff{position:relative}#ffx{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);font:800 9px/1 "Baloo 2",system-ui;background:#1d2a30;color:#fff;border-radius:6px;padding:2px 4px;white-space:nowrap}#ffx:empty{display:none}
 #mus.off svg .wave{display:none}#mus.off svg .x{display:inline}#mus svg .x{display:none}
 .champ{margin:14px 0 8px;padding:10px 12px 12px;border-radius:14px;background:linear-gradient(#ffe48a,#f2b632);color:#3a2600;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.12)}
 .champ .crown{font:800 13px/1 "Baloo 2",system-ui;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
@@ -132,6 +132,7 @@ button:focus-visible{outline:3px solid #2fa7d9;outline-offset:3px}
     <div id="overBtns">
       <button class="go" id="again">Jogar de novo</button>
       <button class="ghost" id="rk2">Recordes</button>
+      <button class="ghost" id="toMenu">Menu inicial</button>
     </div>
   </div>
 </div>
@@ -1047,8 +1048,8 @@ function drawCraft(a){
   ctx.restore();
 }
 function a0(c){return Math.max(...c.who.map(a=>a.t.size*S))*2.2+22*S}
-function trace(a,o){
-  const p=a.path;ctx.beginPath();ctx.moveTo(a.x,a.y+o);
+function trace(a,o,cut){
+  let p=a.path;if(cut){const i=p.findIndex(q=>q.rw);if(i>=0)p=p.slice(0,i+1)}ctx.beginPath();ctx.moveTo(a.x,a.y+o);
   if(p.length<3){for(const q of p)ctx.lineTo(q.x,q.y+o);return}
   for(let i=0;i<p.length-1;i++)ctx.quadraticCurveTo(p[i].x,p[i].y+o,(p[i].x+p[i+1].x)/2,(p[i].y+p[i+1].y)/2+o);
   ctx.lineTo(p[p.length-1].x,p[p.length-1].y+o);
@@ -1097,8 +1098,10 @@ function draw(now){
     if(!a.path.length||a.t.kind==='intruder')continue;
     ctx.lineJoin='round';ctx.lineCap='round';
     const dash=(a.locked||a.committed)&&a.t.kind!=='cargo'?[]:[13*S,9*S];
+    const nt=mapId==='noite',ok=a.locked||a.committed;
+    if(nt&&ok){ctx.globalAlpha=.55;ctx.strokeStyle=COL[a.t.target];ctx.lineWidth=2*S;trace(a,0,true);ctx.stroke();ctx.globalAlpha=1;continue}
     ctx.strokeStyle='rgba(0,0,0,.14)';ctx.lineWidth=6.5*S;ctx.setLineDash(dash);trace(a,2.5*S);ctx.stroke();
-    ctx.strokeStyle=a.t.kind==='cargo'?'#1f6b39':a.locked||a.committed?COL[a.t.target]:'rgba(255,255,255,.95)';ctx.lineWidth=4.5*S;
+    ctx.strokeStyle=a.t.kind==='cargo'?'#1f6b39':ok?COL[a.t.target]:'rgba(255,255,255,.95)';ctx.lineWidth=4.5*S;
     trace(a,0);ctx.stroke();ctx.setLineDash([]);
   }
   const order=[...planes].sort((p,q)=>(p.landing?0:1)-(q.landing?0:1));
@@ -1165,6 +1168,7 @@ $('start').onclick=()=>{audioOn();guardBack();start()};$('again').onclick=()=>{a
 $('pause').onclick=()=>state==='paused'?resume():pause();
 $('resume').onclick=resume;
 $('ff').onclick=()=>setSpeed(SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length]);
+$('toMenu').onclick=()=>{state='menu';planes=[];bullets=[];missiles=[];crash=null;$('over').classList.add('hidden');$('ctrl').classList.add('hidden');$('menu').classList.remove('hidden')};
 $('quit').onclick=()=>{state='menu';planes=[];bullets=[];missiles=[];$('paused').classList.add('hidden');$('ctrl').classList.add('hidden');$('menu').classList.remove('hidden')};
 $('rk1').onclick=()=>openRank(-1,'menu');$('rk2').onclick=()=>openRank(-1,'over');$('rk3').onclick=()=>openRank(-1,'paused');
 $('back').onclick=()=>{$('rank').classList.add('hidden');$(rankFrom).classList.remove('hidden')};
