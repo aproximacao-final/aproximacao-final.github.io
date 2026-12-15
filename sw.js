@@ -1,5 +1,5 @@
 // Funciona offline: busca a versão nova quando há internet (sem usar cópia guardada da página) e guarda uma cópia para quando não há.
-const CACHE = 'af-v8';
+const CACHE = 'af-v9';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
